@@ -1,0 +1,8 @@
+build/
+cmake-build-*/
+.env
+data/volume*.csv
+prices.csv
+.idea/
+__pycache__/
+.DS_Store

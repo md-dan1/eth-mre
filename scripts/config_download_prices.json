@@ -1,0 +1,24 @@
+{
+  "token": [
+    {"name": "ETH", "address": "ethereum"},
+    {"name": "USDT", "address": "0xdAC17F958D2ee523a2206206994597C13D831ec7"},
+    {"name": "WETH", "address": "0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2"},
+    {"name": "USDC", "address": "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48"},
+    {"name": "WBTC", "address": "0x2260FAC5E5542a773Aa44fBCfeDf7C193bc2C599"},
+    {"name": "DAI", "address": "0x6B175474E89094C44Da98b954EedeAC495271d0F"},
+    {"name": "LINK", "address": "0x514910771AF9Ca656af840dff83E8264EcF986CA"},
+    {"name": "SHIB", "address": "0x95aD61b0a150d79219dCF64E1E6Cc01f0B64C4cE"},
+    {"name": "PEPE", "address": "0x6982508145454Ce325dDbE47a25d4ec3d2311933"},
+    {"name": "UNI", "address": "0x1f9840a85d5aF5bf1D1762F925BDADdC4201F984"},
+    {"name": "ENA", "address": "0x57e114B691Db790C35207b2e685D4A43181e6061"},
+    {"name": "PYUSD", "address": "0x6c3ea9036406852006290770BEdFcAbA0e23A0e8"},
+    {"name": "ONDO", "address": "0xfAbA6f8e4a5E8Ab82F62fe7C39859FA577269BE3"},
+    {"name": "AAVE", "address": "0x7Fc66500c84A76Ad7e9c93437bFc5Ac33E2DDaE9"},
+    {"name": "CRV", "address": "0xD533a949740bb3306d119CC777fa900bA034cd52"},
+    {"name": "USDe", "address": "0x4c9EDD5852cd905f086C759E8383e09bff1E68B3"},
+    {"name": "SPX", "address": "0xE0f63A424a4439cBE457D80E4f4b51aD25b2c56C"},
+    {"name": "NEWT", "address": "0xD0eC028a3D21533Fdd200838F39c85B03679285D"},
+    {"name": "XCN", "address": "0xA2cd3D43c775978A96BdBf12d733D5A1ED94fb18"},
+    {"name": "wstETH", "address": "0x7f39C581F595B53c5cb19bD0b3f8dA6c935E2Ca0"}
+  ]
+}
