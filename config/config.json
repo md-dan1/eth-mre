@@ -1,7 +1,6 @@
 {
   "start_block": 24136053,
   "end_block": 24558868,
-  "pricing_mode": "usd",
   "output_csv": "data/volume.csv",
   "prices_csv": "data/prices.csv",
 

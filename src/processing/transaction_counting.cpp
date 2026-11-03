@@ -1,12 +1,12 @@
 #include "transaction_counting.hpp"
 
-TransactionCounting::TransactionCounting(int delta_blocks, bool eth_pricing_mode)
-    : delta_(static_cast<size_t>(delta_blocks)), eth_pricing_mode_(eth_pricing_mode), gain_total_(0.0) {}
+TransactionCounting::TransactionCounting(int delta_blocks)
+    : delta_(static_cast<size_t>(delta_blocks)), gain_total_(0.0) {}
 
 double TransactionCounting::run_on_block(const Block& block) {
     double block_sum = 0.0;
     for (const Transfer& transfer : block.transfers) {
-        block_sum += eth_pricing_mode_ ? transfer.eth_amount : transfer.usd_value;
+        block_sum += transfer.usd_value;
     }
 
     window_.push_back(block_sum);

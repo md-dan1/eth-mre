@@ -10,7 +10,6 @@
 struct Config {
     uint64_t start_block;
     uint64_t end_block;
-    bool eth_pricing_mode;
     std::filesystem::path output_csv;
     std::filesystem::path prices_csv;
     std::vector<Token> tokens; // active ones only

@@ -98,7 +98,7 @@ Block BlockCollector::decode(const nlohmann::json& raw) const {
     block.number = parse_hex_u64(raw.at("number").get<std::string>());
     block.timestamp = static_cast<int64_t>(parse_hex_u64(raw.at("timestamp").get<std::string>()));
 
-    // every leg is valued through the ETH price, so a missing one is fatal
+    // native legs are valued through the ETH price, so a missing one is fatal
     const int32_t day = PriceTable::day_of(block.timestamp);
     const std::optional<double> eth_price = prices_.usd_price(eth_->name, day);
     if (!eth_price.has_value()) {
@@ -123,8 +123,7 @@ Block BlockCollector::decode(const nlohmann::json& raw) const {
             if (wei.has_value() && *wei > 0) {
                 const double amount = static_cast<double>(*wei);
                 block.transfers.push_back({hash, eth_, lower(tx.at("from").get<std::string>()),
-                                           lower(tx.at("to").get<std::string>()), amount / POW10[18],
-                                           amount * *eth_price / POW10[18]});
+                                           lower(tx.at("to").get<std::string>()), amount * *eth_price / POW10[18]});
             }
         }
 
@@ -158,8 +157,7 @@ Block BlockCollector::decode(const nlohmann::json& raw) const {
             }
 
             const double usd_value = static_cast<double>(*raw_amount) * *price / POW10[coin->decimals];
-            // USD value converted at the daily ETH price
-            block.transfers.push_back({hash, coin, from, to, usd_value / *eth_price, usd_value});
+            block.transfers.push_back({hash, coin, from, to, usd_value});
         }
     }
 

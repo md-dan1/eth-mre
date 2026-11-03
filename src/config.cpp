@@ -63,7 +63,6 @@ Config load_config(const fs::path& project_root) {
     Config config;
     config.start_block = doc.at("start_block").get<uint64_t>();
     config.end_block = doc.at("end_block").get<uint64_t>();
-    config.eth_pricing_mode = doc.value("pricing_mode", "usd") == "eth";
     config.output_csv = project_root / doc.at("output_csv").get<std::string>();
     config.prices_csv = project_root / doc.at("prices_csv").get<std::string>();
 
@@ -83,7 +82,7 @@ Config load_config(const fs::path& project_root) {
         has_eth = has_eth || token.name == "ETH";
         config.tokens.push_back(std::move(token));
     }
-    // ERC-20 legs are priced in ETH through the daily ETH price, so ETH is required
+    // native legs are valued through the ETH entry, so it is required
     if (!has_eth) {
         throw std::runtime_error("the token list needs an active ETH entry");
     }

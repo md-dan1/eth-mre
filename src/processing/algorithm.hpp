@@ -18,11 +18,11 @@ public:
 // One algorithm with the window sizes it is run over, used to build the CSV columns.
 struct AlgorithmSpec {
     std::string prefix; // CSV column prefix
-    std::unique_ptr<Algorithm> (*make)(int delta_blocks, bool eth_pricing_mode);
+    std::unique_ptr<Algorithm> (*make)(int delta_blocks);
     std::vector<int> deltas; // window sizes in blocks
 };
 
 template <typename T>
-std::unique_ptr<Algorithm> make_algorithm(int delta_blocks, bool eth_pricing_mode) {
-    return std::make_unique<T>(delta_blocks, eth_pricing_mode);
+std::unique_ptr<Algorithm> make_algorithm(int delta_blocks) {
+    return std::make_unique<T>(delta_blocks);
 }

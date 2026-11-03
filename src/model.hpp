@@ -17,7 +17,6 @@ struct Transfer {
     const Token* coin;
     std::string from; // lowercase 0x..., 42 chars
     std::string to;
-    double eth_amount;
     double usd_value;
 };
 

@@ -62,15 +62,12 @@ int main(int argc, char** argv) {
         for (const AlgorithmSpec& spec : specs) {
             for (const int delta : spec.deltas) {
                 columns.push_back(spec.prefix + "_" + std::to_string(delta));
-                instances.push_back(spec.make(delta, config.eth_pricing_mode));
+                instances.push_back(spec.make(delta));
                 max_delta = std::max(max_delta, delta);
             }
         }
 
-        fs::path output = config.output_csv;
-        if (config.eth_pricing_mode) {
-            output.replace_filename(output.stem().string() + "_ETH" + output.extension().string());
-        }
+        const fs::path output = config.output_csv;
 
         // resume where the CSV left off, re-running the warm-up window so the
         // sliding windows are filled before the first new row is written
