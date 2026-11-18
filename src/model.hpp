@@ -25,3 +25,9 @@ struct Block {
     int64_t timestamp; // unix seconds
     std::vector<Transfer> transfers;
 };
+
+struct Block_Balance_Change {
+    uint64_t number;
+    int64_t timestamp; // unix seconds
+    std::vector<std::pair<std::string, double>> delta_per_address; // value change per address, convention: sender goes up, receiver down
+};

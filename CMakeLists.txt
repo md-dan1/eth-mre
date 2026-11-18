@@ -24,7 +24,9 @@ add_executable(mtv
     src/collect/rpc_client.cpp
     src/collect/block_collector.cpp
     src/collect/price_table.cpp
-    src/processing/transaction_counting.cpp)
+    src/processing/transaction_counting.cpp
+        src/processing/MaxReorgExposure.cpp
+        src/processing/MaxReorgExposure.h)
 
 target_compile_options(mtv PRIVATE -Wall -Wextra)
 target_link_libraries(mtv PRIVATE CURL::libcurl nlohmann_json::nlohmann_json)

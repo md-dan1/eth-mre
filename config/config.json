@@ -5,7 +5,8 @@
   "prices_csv": "data/prices.csv",
 
   "analysis": {
-    "transaction_counting": [1, 2, 8]
+    "transaction_counting": [1],
+    "max_reorg_exposure": [128]
   },
 
   "token": [

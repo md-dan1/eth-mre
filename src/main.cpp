@@ -15,13 +15,14 @@
 #include "config.hpp"
 #include "csv_output.hpp"
 #include "processing/algorithm.hpp"
+#include "processing/MaxReorgExposure.h"
 #include "processing/transaction_counting.hpp"
 
 namespace fs = std::filesystem;
 
 namespace {
 
-constexpr uint64_t LOG_INTERVAL = 1000;
+constexpr uint64_t LOG_INTERVAL = 100;
 
 std::atomic<bool> cancelled{false};
 
@@ -54,6 +55,7 @@ int main(int argc, char** argv) {
         // one algorithm instance per configured window, in column order
         const std::vector<AlgorithmSpec> specs = {
             {"ttv", &make_algorithm<TransactionCounting>, config.deltas.at("transaction_counting")},
+            {"mre", &make_algorithm<MaxReorgExposure>, config.deltas.at("max_reorg_exposure")},
         };
 
         std::vector<std::unique_ptr<Algorithm>> instances;

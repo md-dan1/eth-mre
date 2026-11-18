@@ -1,4 +1,5 @@
 #include "csv_output.hpp"
+#include "processing/MaxReorgExposure.h"
 
 #include <charconv>
 #include <ctime>
@@ -30,7 +31,7 @@ CsvOutput::CsvOutput(const std::filesystem::path& path, const std::vector<std::s
         throw std::runtime_error("cannot write to " + path.string());
     }
     if (!resuming) {
-        out_ << "block_number;timestamp";
+        out_ << "block_number;timestamp;epoch";
         for (const std::string& column : columns) {
             out_ << ';' << column;
         }
@@ -41,7 +42,7 @@ CsvOutput::CsvOutput(const std::filesystem::path& path, const std::vector<std::s
 // The row is built first and flushed on its own, so the file only ever ends on
 // a complete line, both for a reader tailing it and for the resume scan.
 void CsvOutput::write_row(uint64_t block_number, int64_t timestamp, const std::vector<double>& values) {
-    std::string line = std::to_string(block_number) + ';' + format_timestamp(timestamp);
+    std::string line = std::to_string(block_number) + ';' + format_timestamp(timestamp) + ';' + std::to_string(epoch_of(timestamp));
     for (const double value : values) {
         line += ';';
         line += format_double(value);
