@@ -37,18 +37,27 @@ double MaxReorgExposure::run_on_block(const Block &block) {
     uint64_t current_epoch = epoch_of(bbc->timestamp);
 
     // remove all blocks that are out of epoch delta
+    bool evicted_block = false;
     while (!window_.empty() && epoch_of(window_.front()->timestamp) + epochs_delta_ <= current_epoch) {
+        evicted_block = true;
         Block_Balance_Change *old_bbc = window_.front();
         window_.pop_front();
         execute_bbc(*old_bbc, true);
         delete old_bbc;
     }
 
+    double exposure_before = 0.0;
+    if (!this->window_.empty()) {
+        // optimization: if no block was evicted exposure before is same as the last exposure value
+        exposure_before = evicted_block ? calc_max_reorg_exposure() : last_exposure_;
+    }
+
     window_.push_back(bbc);
     execute_bbc(*bbc, false);
 
-    // return max re-org exposure
-    return calc_max_reorg_exposure();
+    last_exposure_ = calc_max_reorg_exposure();
+    // return marginal
+    return last_exposure_ - exposure_before;
 }
 
 double MaxReorgExposure::execute_bbc(const Block_Balance_Change &bbc, const bool reverse) {
