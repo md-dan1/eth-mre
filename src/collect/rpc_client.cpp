@@ -20,6 +20,23 @@ std::string to_hex(uint64_t value) {
     return buffer;
 }
 
+nlohmann::json take_result(nlohmann::json& responses, int id, const std::string& method) {
+    // JSON-RPC does not guarantee the order of a batch response, so match by id
+    for (nlohmann::json& response : responses) {
+        if (!response.contains("id") || response["id"] != id) {
+            continue;
+        }
+        if (response.contains("error")) {
+            throw std::runtime_error(method + " returned an error: " + response["error"].dump());
+        }
+        if (!response.contains("result") || response["result"].is_null()) {
+            throw std::runtime_error(method + " returned no result");
+        }
+        return std::move(response["result"]);
+    }
+    throw std::runtime_error(method + " missing from batch response");
+}
+
 } // namespace
 
 RpcClient::RpcClient(std::string url) : url_(std::move(url)) {
@@ -49,8 +66,7 @@ RpcClient::~RpcClient() {
     curl_global_cleanup();
 }
 
-nlohmann::json RpcClient::call(const std::string& method, const nlohmann::json& params) {
-    const nlohmann::json request = {{"jsonrpc", "2.0"}, {"id", 1}, {"method", method}, {"params", params}};
+nlohmann::json RpcClient::post(const nlohmann::json& request) {
     const std::string body = request.dump();
 
     CURL* curl = static_cast<CURL*>(curl_);
@@ -60,22 +76,24 @@ nlohmann::json RpcClient::call(const std::string& method, const nlohmann::json& 
 
     const CURLcode code = curl_easy_perform(curl);
     if (code != CURLE_OK) {
-        throw std::runtime_error(method + " failed: " + curl_easy_strerror(code));
+        throw std::runtime_error(std::string("RPC request failed: ") + curl_easy_strerror(code));
     }
-
-    nlohmann::json response = nlohmann::json::parse(response_);
-    if (response.contains("error")) {
-        throw std::runtime_error(method + " returned an error: " + response["error"].dump());
-    }
-    if (!response.contains("result") || response["result"].is_null()) {
-        throw std::runtime_error(method + " returned no result");
-    }
-    return std::move(response["result"]);
+    return nlohmann::json::parse(response_);
 }
 
 nlohmann::json RpcClient::get_block(uint64_t block_number) {
     const std::string number = to_hex(block_number);
-    nlohmann::json block = call("eth_getBlockByNumber", {number, true});
-    block["receipts"] = call("eth_getBlockReceipts", {number});
+    const nlohmann::json request = nlohmann::json::array({
+        {{"jsonrpc", "2.0"}, {"id", 1}, {"method", "eth_getBlockByNumber"}, {"params", {number, true}}},
+        {{"jsonrpc", "2.0"}, {"id", 2}, {"method", "eth_getBlockReceipts"}, {"params", {number}}},
+    });
+
+    nlohmann::json responses = post(request);
+    // a proxy that rejects the whole batch answers with a single error object
+    if (!responses.is_array()) {
+        throw std::runtime_error("batch request returned no array: " + responses.dump());
+    }
+    nlohmann::json block = take_result(responses, 1, "eth_getBlockByNumber");
+    block["receipts"] = take_result(responses, 2, "eth_getBlockReceipts");
     return block;
 }

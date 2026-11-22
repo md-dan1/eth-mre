@@ -5,8 +5,8 @@
 
 #include <nlohmann/json.hpp>
 
-// Minimal JSON-RPC 2.0 client over a single reused libcurl handle. Calls are
-// issued one at a time, no batching: that is all the node proxy supports.
+// Minimal JSON-RPC 2.0 client over a single reused libcurl handle. A block and
+// its receipts are fetched in one batch request.
 class RpcClient {
 public:
     explicit RpcClient(std::string url);
@@ -19,7 +19,7 @@ public:
     nlohmann::json get_block(uint64_t block_number);
 
 private:
-    nlohmann::json call(const std::string& method, const nlohmann::json& params);
+    nlohmann::json post(const nlohmann::json& request);
 
     std::string url_;
     void* curl_;
