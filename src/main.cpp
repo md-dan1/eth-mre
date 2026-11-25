@@ -12,7 +12,7 @@
 
 #include "collect/block_collector.hpp"
 #include "collect/price_table.hpp"
-#include "collect/rpc_client.hpp"
+#include "collect/RpcClientPrefetchBuffer.hpp"
 #include "config.hpp"
 #include "csv_output.hpp"
 #include "processing/algorithm.hpp"
@@ -50,7 +50,7 @@ int main(int argc, char** argv) {
         const PriceTable prices(config.prices_csv);
         std::printf("Loaded %zu daily prices for %zu coins\n", prices.point_count(), prices.coin_count());
 
-        RpcClient rpc(config.rpc_url);
+        RpcClientPrefetchBuffer rpc(config.rpc_url);
         BlockCollector collector(rpc, prices, config.tokens);
 
         // one algorithm instance per configured window, in column order

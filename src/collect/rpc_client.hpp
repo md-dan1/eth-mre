@@ -2,21 +2,31 @@
 
 #include <cstdint>
 #include <string>
+#include <vector>
 
 #include <nlohmann/json.hpp>
 
-// Minimal JSON-RPC 2.0 client over a single reused libcurl handle. A block and
-// its receipts are fetched in one batch request.
+// Minimal JSON-RPC 2.0 client over a single reused libcurl handle. Subclasses
+// only decide how blocks are fetched, a block and its receipts always go out
+// in one batch request.
 class RpcClient {
 public:
     explicit RpcClient(std::string url);
-    ~RpcClient();
+    virtual ~RpcClient();
 
     RpcClient(const RpcClient&) = delete;
     RpcClient& operator=(const RpcClient&) = delete;
 
     // Block with fullTransactions, with the matching receipts attached under "receipts".
-    nlohmann::json get_block(uint64_t block_number);
+    virtual nlohmann::json get_block(uint64_t block_number) = 0;
+
+protected:
+    // A request's id is its index in the batch.
+    static void add_block_requests(nlohmann::json& batch, uint64_t block_number);
+    // Results in request order.
+    std::vector<nlohmann::json> post_batch(const nlohmann::json& batch);
+    // results[first] with results[first + 1] attached under "receipts".
+    static nlohmann::json take_block(std::vector<nlohmann::json>& results, size_t first);
 
 private:
     nlohmann::json post(const nlohmann::json& request);
@@ -25,4 +35,12 @@ private:
     void* curl_;
     void* headers_;
     std::string response_;
+};
+
+// One block per HTTP round trip.
+class SingleBlockRpcClient : public RpcClient {
+public:
+    using RpcClient::RpcClient;
+
+    nlohmann::json get_block(uint64_t block_number) override;
 };
