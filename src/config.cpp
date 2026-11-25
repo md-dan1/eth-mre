@@ -65,6 +65,7 @@ Config load_config(const fs::path& project_root) {
     config.end_block = doc.at("end_block").get<uint64_t>();
     config.output_csv = project_root / doc.at("output_csv").get<std::string>();
     config.prices_csv = project_root / doc.at("prices_csv").get<std::string>();
+    config.calculate_marginals = doc.at("calculate_marginals").get<bool>();
 
     bool has_eth = false;
     for (const auto& entry : doc.at("token")) {

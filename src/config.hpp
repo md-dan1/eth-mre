@@ -11,6 +11,7 @@ struct Config {
     uint64_t start_block;
     uint64_t end_block;
     std::filesystem::path output_csv;
+    bool calculate_marginals; // also write <output stem>_marginal.csv
     std::filesystem::path prices_csv;
     std::vector<Token> tokens; // active ones only
     std::map<std::string, std::vector<int>> deltas; // algorithm name -> window sizes in blocks

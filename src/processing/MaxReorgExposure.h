@@ -7,14 +7,15 @@
 
 class MaxReorgExposure : public Algorithm {
 public:
-    explicit MaxReorgExposure(int delta);
+    MaxReorgExposure(int delta, bool calculate_marginals);
     MaxReorgExposure(const MaxReorgExposure& other);
     ~MaxReorgExposure() override;
 
-    double run_on_block(const Block& block) override;
+    BlockResult run_on_block(const Block& block) override;
 
 private:
     size_t epochs_delta_;
+    bool calculate_marginals_;
     std::map<std::string, double> net_balance_;
     std::deque<Block_Balance_Change*> window_;
     double gain_total_;

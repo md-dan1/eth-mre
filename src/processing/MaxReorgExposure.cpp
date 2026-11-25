@@ -11,14 +11,15 @@ constexpr int64_t GENESIS_TIME = 1606824023; // Beacon Chain Mainnet
 constexpr int64_t SECONDS_PER_SLOT = 12;
 constexpr int64_t EPOCH_SIZE = 32;
 
-MaxReorgExposure::MaxReorgExposure(int delta)
-    : gain_total_(0.0) {
+MaxReorgExposure::MaxReorgExposure(int delta, bool calculate_marginals)
+    : calculate_marginals_(calculate_marginals), gain_total_(0.0) {
     if (delta % EPOCH_SIZE != 0) throw std::invalid_argument("only multiples of 32 are supported as delta");
     epochs_delta_ = static_cast<size_t>(delta / EPOCH_SIZE);
 }
 
 MaxReorgExposure::MaxReorgExposure(const MaxReorgExposure& other)
     : epochs_delta_(other.epochs_delta_),
+      calculate_marginals_(other.calculate_marginals_),
       net_balance_(other.net_balance_),
       window_(other.window_),
       gain_total_(other.gain_total_),
@@ -32,7 +33,7 @@ MaxReorgExposure::~MaxReorgExposure() {
 }
 
 
-double MaxReorgExposure::run_on_block(const Block &block) {
+BlockResult MaxReorgExposure::run_on_block(const Block &block) {
     Block_Balance_Change *bbc = convert_block_to_bbc(block);
     uint64_t current_epoch = epoch_of(bbc->timestamp);
 
@@ -47,7 +48,7 @@ double MaxReorgExposure::run_on_block(const Block &block) {
     }
 
     double exposure_before = 0.0;
-    if (!this->window_.empty()) {
+    if (calculate_marginals_ && !this->window_.empty()) {
         // optimization: if no block was evicted exposure before is same as the last exposure value
         exposure_before = evicted_block ? calc_max_reorg_exposure() : last_exposure_;
     }
@@ -56,8 +57,8 @@ double MaxReorgExposure::run_on_block(const Block &block) {
     execute_bbc(*bbc, false);
 
     last_exposure_ = calc_max_reorg_exposure();
-    // return marginal
-    return last_exposure_ - exposure_before;
+    // without calculate_marginals the marginal is meaningless, it is not written
+    return {last_exposure_, last_exposure_ - exposure_before};
 }
 
 double MaxReorgExposure::execute_bbc(const Block_Balance_Change &bbc, const bool reverse) {

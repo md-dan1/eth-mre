@@ -6,12 +6,12 @@
 #include "algorithm.hpp"
 
 // Raw sum of all transfer values in the window, no netting and no clearing.
-// Returns the window total.
+// Returns the window total, as absolute and as marginal value.
 class TransactionCounting : public Algorithm {
 public:
-    explicit TransactionCounting(int delta_blocks);
+    TransactionCounting(int delta_blocks, bool calculate_marginals);
 
-    double run_on_block(const Block& block) override;
+    BlockResult run_on_block(const Block& block) override;
 
 private:
     size_t delta_;

@@ -6,6 +6,7 @@
 #include <exception>
 #include <filesystem>
 #include <memory>
+#include <optional>
 #include <string>
 #include <vector>
 
@@ -64,7 +65,7 @@ int main(int argc, char** argv) {
         for (const AlgorithmSpec& spec : specs) {
             for (const int delta : spec.deltas) {
                 columns.push_back(spec.prefix + "_" + std::to_string(delta));
-                instances.push_back(spec.make(delta));
+                instances.push_back(spec.make(delta, config.calculate_marginals));
                 max_delta = std::max(max_delta, delta);
             }
         }
@@ -91,18 +92,33 @@ int main(int argc, char** argv) {
 
         CsvOutput csv(output, columns, last_block.has_value());
 
+        // the resume point comes from the main CSV only, keeping the flag
+        // consistent across a continued run is up to the user
+        std::optional<CsvOutput> marginal_csv;
+        if (config.calculate_marginals) {
+            fs::path marginal_output = output;
+            marginal_output.replace_filename(output.stem().string() + "_marginal" + output.extension().string());
+            marginal_csv.emplace(marginal_output, columns, last_block.has_value());
+        }
+
         std::vector<double> values(instances.size());
+        std::vector<double> marginals(instances.size());
         auto started = std::chrono::steady_clock::now();
 
         for (uint64_t block_number = warm_up_start; block_number < config.end_block && !cancelled; ++block_number) {
             const Block block = collector.collect(block_number);
 
             for (size_t i = 0; i < instances.size(); ++i) {
-                values[i] = instances[i]->run_on_block(block);
+                const BlockResult result = instances[i]->run_on_block(block);
+                values[i] = result.absolute;
+                marginals[i] = result.marginal;
             }
 
             if (block_number >= resume_from) {
                 csv.write_row(block.number, block.timestamp, values);
+                if (marginal_csv) {
+                    marginal_csv->write_row(block.number, block.timestamp, marginals);
+                }
             }
 
             if ((block_number - warm_up_start + 1) % LOG_INTERVAL == 0) {
@@ -115,6 +131,9 @@ int main(int argc, char** argv) {
         }
 
         csv.flush();
+        if (marginal_csv) {
+            marginal_csv->flush();
+        }
         report_unpriced(collector);
         if (cancelled) {
             std::printf("Interrupted, stopped cleanly\n");

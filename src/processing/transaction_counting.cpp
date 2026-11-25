@@ -1,9 +1,9 @@
 #include "transaction_counting.hpp"
 
-TransactionCounting::TransactionCounting(int delta_blocks)
+TransactionCounting::TransactionCounting(int delta_blocks, bool)
     : delta_(static_cast<size_t>(delta_blocks)), gain_total_(0.0) {}
 
-double TransactionCounting::run_on_block(const Block& block) {
+BlockResult TransactionCounting::run_on_block(const Block& block) {
     double block_sum = 0.0;
     for (const Transfer& transfer : block.transfers) {
         block_sum += transfer.usd_value;
@@ -18,5 +18,5 @@ double TransactionCounting::run_on_block(const Block& block) {
         window_.pop_front();
     }
 
-    return gain_total_;
+    return {gain_total_, gain_total_};
 }

@@ -3,6 +3,7 @@
   "end_block": 24136053,
   "output_csv": "data/volume.csv",
   "prices_csv": "data/prices.csv",
+  "calculate_marginals": true,
 
   "analysis": {
     "transaction_counting": [1],
