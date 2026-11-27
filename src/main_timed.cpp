@@ -63,6 +63,10 @@ int main(int argc, char** argv) {
             {"asp", &make_algorithm<CumulativeWealthGain>, config.deltas.at("cumulative_wealth_gain")},
         };
 
+        if(config.calculate_marginals) {
+            std::printf("[WARNING] calculate_marginals is enabled, the timings are not accurate because they include additional calculations for the marginals\n");
+        }
+
         std::vector<std::unique_ptr<Algorithm>> instances;
         std::vector<std::string> columns;
         int max_delta = 0;
