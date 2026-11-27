@@ -7,12 +7,14 @@
 #include <filesystem>
 #include <memory>
 #include <optional>
+#include <stdexcept>
 #include <string>
 #include <vector>
 
 #include "collect/block_collector.hpp"
 #include "collect/price_table.hpp"
 #include "collect/RpcClientPrefetchBuffer.hpp"
+#include "collect/rpc_client.hpp"
 #include "config.hpp"
 #include "csv_output.hpp"
 #include "processing/algorithm.hpp"
@@ -43,7 +45,7 @@ int main(int argc, char** argv) {
     const fs::path project_root = argc > 1 ? fs::path(argv[1]) : fs::current_path();
 
     try {
-        const Config config = load_config(project_root);
+        const Config config = load_config(project_root, project_root / "config" / "config_timed.json");
 
         std::signal(SIGINT, handle_interrupt);
         std::signal(SIGTERM, handle_interrupt);
@@ -51,7 +53,7 @@ int main(int argc, char** argv) {
         const PriceTable prices(config.prices_csv);
         std::printf("Loaded %zu daily prices for %zu coins\n", prices.point_count(), prices.coin_count());
 
-        RpcClientPrefetchBuffer rpc(config.rpc_url);
+        SingleBlockRpcClient rpc(config.rpc_url);
         BlockCollector collector(rpc, prices, config.tokens);
 
         // one algorithm instance per configured window, in column order
@@ -103,17 +105,27 @@ int main(int argc, char** argv) {
             marginal_csv.emplace(marginal_output, columns, last_block.has_value());
         }
 
+        // run_on_block duration in ms per block and column, follows the result CSV on resume
+        if (!config.timings_csv) {
+            throw std::runtime_error("the timed runner needs 'timings_csv' in the config");
+        }
+        CsvOutput timings_csv(*config.timings_csv, columns, last_block.has_value());
+
         std::vector<double> values(instances.size());
         std::vector<double> marginals(instances.size());
+        std::vector<double> durations(instances.size());
         auto started = std::chrono::steady_clock::now();
 
         for (uint64_t block_number = warm_up_start; block_number < config.end_block && !cancelled; ++block_number) {
             const Block block = collector.collect(block_number);
 
             for (size_t i = 0; i < instances.size(); ++i) {
+                const auto run_started = std::chrono::steady_clock::now();
                 const BlockResult result = instances[i]->run_on_block(block);
+                const auto run_finished = std::chrono::steady_clock::now();
                 values[i] = result.absolute;
                 marginals[i] = result.marginal;
+                durations[i] = std::chrono::duration<double, std::milli>(run_finished - run_started).count();
             }
 
             if (block_number >= resume_from) {
@@ -121,6 +133,7 @@ int main(int argc, char** argv) {
                 if (marginal_csv) {
                     marginal_csv->write_row(block.number, block.timestamp, marginals);
                 }
+                timings_csv.write_row(block.number, block.timestamp, durations);
             }
 
             if ((block_number - warm_up_start + 1) % LOG_INTERVAL == 0) {
@@ -136,6 +149,7 @@ int main(int argc, char** argv) {
         if (marginal_csv) {
             marginal_csv->flush();
         }
+        timings_csv.flush();
         report_unpriced(collector);
         if (cancelled) {
             std::printf("Interrupted, stopped cleanly\n");

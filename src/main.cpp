@@ -43,7 +43,7 @@ int main(int argc, char** argv) {
     const fs::path project_root = argc > 1 ? fs::path(argv[1]) : fs::current_path();
 
     try {
-        const Config config = load_config(project_root);
+        const Config config = load_config(project_root, project_root / "config" / "config.json");
 
         std::signal(SIGINT, handle_interrupt);
         std::signal(SIGTERM, handle_interrupt);

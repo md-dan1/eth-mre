@@ -51,8 +51,7 @@ std::string lower(std::string s) {
 
 } // namespace
 
-Config load_config(const fs::path& project_root) {
-    const fs::path config_path = project_root / "config" / "config.json";
+Config load_config(const fs::path& project_root, const fs::path& config_path) {
     std::ifstream in(config_path);
     if (!in) {
         throw std::runtime_error("cannot open " + config_path.string());
@@ -66,6 +65,9 @@ Config load_config(const fs::path& project_root) {
     config.output_csv = project_root / doc.at("output_csv").get<std::string>();
     config.prices_csv = project_root / doc.at("prices_csv").get<std::string>();
     config.calculate_marginals = doc.at("calculate_marginals").get<bool>();
+    if (doc.contains("timings_csv")) {
+        config.timings_csv = project_root / doc.at("timings_csv").get<std::string>();
+    }
 
     bool has_eth = false;
     for (const auto& entry : doc.at("token")) {

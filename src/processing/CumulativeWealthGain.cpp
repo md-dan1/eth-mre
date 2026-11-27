@@ -4,7 +4,7 @@
 #include <cmath>
 
 CumulativeWealthGain::CumulativeWealthGain(int delta, bool calculate_marginals)
-    : calculate_marginals_(calculate_marginals), gain_total_(0.0), delta_(delta) {}
+    : delta_(delta), gain_total_(0.0) {}
 
 CumulativeWealthGain::~CumulativeWealthGain() {
     if (!owns_bbcs_)

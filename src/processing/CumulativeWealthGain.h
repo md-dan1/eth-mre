@@ -15,7 +15,6 @@ public:
 
 private:
     size_t delta_;
-    bool calculate_marginals_;
     std::map<std::string, double> net_balance_;
     std::deque<Block_Balance_Change*> window_;
     double gain_total_;
