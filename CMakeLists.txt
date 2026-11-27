@@ -17,8 +17,7 @@ FetchContent_Declare(nlohmann_json
     URL_HASH SHA256=d6c65aca6b1ed68e7a182f4757257b107ae403032760ed6ef121c9d55e81757d)
 FetchContent_MakeAvailable(nlohmann_json)
 
-add_executable(mtv
-    src/main.cpp
+set(MTV_SOURCES
     src/config.cpp
     src/csv_output.cpp
     src/collect/rpc_client.cpp
@@ -32,5 +31,10 @@ add_executable(mtv
         src/processing/CumulativeWealthGain.cpp
         src/processing/CumulativeWealthGain.h)
 
+add_executable(mtv src/main.cpp ${MTV_SOURCES})
 target_compile_options(mtv PRIVATE -Wall -Wextra)
 target_link_libraries(mtv PRIVATE CURL::libcurl nlohmann_json::nlohmann_json)
+
+add_executable(mtv_timed src/main_timed.cpp ${MTV_SOURCES})
+target_compile_options(mtv_timed PRIVATE -Wall -Wextra)
+target_link_libraries(mtv_timed PRIVATE CURL::libcurl nlohmann_json::nlohmann_json)
