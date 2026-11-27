@@ -16,6 +16,7 @@
 #include "config.hpp"
 #include "csv_output.hpp"
 #include "processing/algorithm.hpp"
+#include "processing/CumulativeWealthGain.h"
 #include "processing/MaxReorgExposure.h"
 #include "processing/transaction_counting.hpp"
 
@@ -57,6 +58,7 @@ int main(int argc, char** argv) {
         const std::vector<AlgorithmSpec> specs = {
             {"ttv", &make_algorithm<TransactionCounting>, config.deltas.at("transaction_counting")},
             {"mre", &make_algorithm<MaxReorgExposure>, config.deltas.at("max_reorg_exposure")},
+            {"asp", &make_algorithm<CumulativeWealthGain>, config.deltas.at("cumulative_wealth_gain")},
         };
 
         std::vector<std::unique_ptr<Algorithm>> instances;

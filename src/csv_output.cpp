@@ -23,19 +23,36 @@ std::string format_timestamp(int64_t timestamp) {
     return buffer;
 }
 
+std::string make_header(const std::vector<std::string>& columns) {
+    std::string header = "block_number;timestamp;epoch";
+    for (const std::string& column : columns) {
+        header += ';' + column;
+    }
+    return header;
+}
+
 } // namespace
 
 CsvOutput::CsvOutput(const std::filesystem::path& path, const std::vector<std::string>& columns, bool resuming) {
+    const std::string header = make_header(columns);
+
+    // appending under a different header would silently shift the columns
+    if (resuming) {
+        std::ifstream in(path);
+        std::string existing;
+        std::getline(in, existing);
+        if (existing != header) {
+            throw std::runtime_error(path.string() + " has header \"" + existing + "\" but the config gives \"" +
+                                     header + "\", use a new output file or restore the config");
+        }
+    }
+
     out_.open(path, resuming ? std::ios::app : std::ios::out);
     if (!out_) {
         throw std::runtime_error("cannot write to " + path.string());
     }
     if (!resuming) {
-        out_ << "block_number;timestamp;epoch";
-        for (const std::string& column : columns) {
-            out_ << ';' << column;
-        }
-        out_ << '\n';
+        out_ << header << '\n';
     }
 }
 

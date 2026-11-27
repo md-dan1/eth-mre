@@ -28,7 +28,9 @@ add_executable(mtv
         src/processing/MaxReorgExposure.cpp
         src/processing/MaxReorgExposure.h
         src/collect/RpcClientPrefetchBuffer.cpp
-        src/collect/RpcClientPrefetchBuffer.hpp)
+        src/collect/RpcClientPrefetchBuffer.hpp
+        src/processing/CumulativeWealthGain.cpp
+        src/processing/CumulativeWealthGain.h)
 
 target_compile_options(mtv PRIVATE -Wall -Wextra)
 target_link_libraries(mtv PRIVATE CURL::libcurl nlohmann_json::nlohmann_json)
