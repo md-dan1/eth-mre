@@ -10,7 +10,7 @@ public:
     nlohmann::json get_block(uint64_t block_number) override;
 
 private:
-    static constexpr uint64_t BATCH_SIZE = 100;
+    static constexpr uint64_t BATCH_SIZE = 3;
 
     void fetch_batch(uint64_t first_block);
 

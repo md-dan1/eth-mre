@@ -1,6 +1,6 @@
 {
-  "start_block": 21524867,
-  "end_block": 24136053,
+  "start_block": 23478220,
+  "end_block": 24781027,
   "output_csv": "data/volume.csv",
   "prices_csv": "data/prices.csv",
   "calculate_marginals": true,
