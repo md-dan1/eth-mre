@@ -70,7 +70,7 @@ void RpcClient::add_block_requests(nlohmann::json& batch, uint64_t block_number)
     batch.push_back({{"jsonrpc", "2.0"}, {"id", batch.size()}, {"method", "eth_getBlockReceipts"}, {"params", {number}}});
 }
 
-std::vector<nlohmann::json> RpcClient::post_batch(const nlohmann::json& batch) {
+std::vector<nlohmann::json> RpcClient::post_batch(const nlohmann::json& batch, bool allow_errors) {
     nlohmann::json responses = post(batch);
     // a proxy that rejects the whole batch answers with a single error object
     if (!responses.is_array()) {
@@ -85,6 +85,10 @@ std::vector<nlohmann::json> RpcClient::post_batch(const nlohmann::json& batch) {
         }
         const size_t id = response["id"].get<size_t>();
         const std::string method = batch[id]["method"].get<std::string>();
+        const bool failed = response.contains("error") || !response.contains("result") || response["result"].is_null();
+        if (failed && allow_errors) {
+            continue;
+        }
         if (response.contains("error")) {
             throw std::runtime_error(method + " returned an error: " + response["error"].dump());
         }
@@ -93,7 +97,7 @@ std::vector<nlohmann::json> RpcClient::post_batch(const nlohmann::json& batch) {
         }
         results[id] = std::move(response["result"]);
     }
-    for (size_t id = 0; id < results.size(); ++id) {
+    for (size_t id = 0; id < results.size() && !allow_errors; ++id) {
         if (results[id].is_null()) {
             throw std::runtime_error(batch[id]["method"].get<std::string>() + " missing from batch response");
         }

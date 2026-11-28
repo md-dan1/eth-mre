@@ -23,8 +23,8 @@ public:
 protected:
     // A request's id is its index in the batch.
     static void add_block_requests(nlohmann::json& batch, uint64_t block_number);
-    // Results in request order.
-    std::vector<nlohmann::json> post_batch(const nlohmann::json& batch);
+    // Results in request order. With allow_errors a failed or missing entry stays null instead of throwing.
+    std::vector<nlohmann::json> post_batch(const nlohmann::json& batch, bool allow_errors = false);
     // results[first] with results[first + 1] attached under "receipts".
     static nlohmann::json take_block(std::vector<nlohmann::json>& results, size_t first);
 
