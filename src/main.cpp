@@ -51,7 +51,7 @@ int main(int argc, char** argv) {
         const PriceTable prices(config.prices_csv);
         std::printf("Loaded %zu daily prices for %zu coins\n", prices.point_count(), prices.coin_count());
 
-        RpcClientPrefetchBuffer rpc(config.rpc_url);
+        RpcClientPrefetchBuffer rpc(config.rpc_url, config.batch_size);
         BlockCollector collector(rpc, prices, config.tokens);
 
         // one algorithm instance per configured window, in column order

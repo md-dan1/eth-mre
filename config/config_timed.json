@@ -1,10 +1,11 @@
 {
   "start_block": 24135029,
   "end_block": 24781027,
-  "output_csv": "data/volume_timed.csv",
+  "output_csv": "data_tmp/volume_timed.tmp",
   "timings_csv": "data/volume_timed_timings.csv",
   "prices_csv": "data/prices.csv",
   "calculate_marginals": true,
+  "batch_size": 1,
 
   "analysis": {
     "transaction_counting": [1],

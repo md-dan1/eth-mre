@@ -18,6 +18,7 @@ struct Config {
     std::vector<Token> tokens; // active ones only
     std::map<std::string, std::vector<int>> deltas; // algorithm name -> window sizes in blocks
     std::string rpc_url;
+    uint64_t batch_size; // blocks per RPC round trip, only used by the prefetching runner
 };
 
 // Reads the given config file and takes RCP_URL from the environment, falling back

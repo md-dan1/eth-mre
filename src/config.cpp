@@ -68,6 +68,12 @@ Config load_config(const fs::path& project_root, const fs::path& config_path) {
     if (doc.contains("timings_csv")) {
         config.timings_csv = project_root / doc.at("timings_csv").get<std::string>();
     }
+    // read as int so a negative value is caught instead of wrapping around
+    const int batch_size = doc.value("batch_size", 1);
+    if (batch_size < 1) {
+        throw std::runtime_error("batch_size has to be at least 1");
+    }
+    config.batch_size = batch_size;
 
     bool has_eth = false;
     for (const auto& entry : doc.at("token")) {
