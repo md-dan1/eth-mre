@@ -20,6 +20,7 @@
 #include "processing/algorithm.hpp"
 #include "processing/CumulativeWealthGain.h"
 #include "processing/MaxReorgExposure.h"
+#include "processing/MaxReorgExposureOptimized.h"
 #include "processing/transaction_counting.hpp"
 
 namespace fs = std::filesystem;
@@ -27,6 +28,7 @@ namespace fs = std::filesystem;
 namespace {
 
 constexpr uint64_t LOG_INTERVAL = 100;
+constexpr uint64_t TIMED_ROWS = 1000;
 
 std::atomic<bool> cancelled{false};
 
@@ -98,6 +100,10 @@ int main(int argc, char** argv) {
                         static_cast<unsigned long long>(config.start_block));
         }
 
+        // nothing is written before the largest window is full
+        const uint64_t first_written =
+            std::max(resume_from, config.start_block + static_cast<uint64_t>(max_delta - 1));
+
         CsvOutput csv(output, columns, last_block.has_value());
 
         // the resume point comes from the main CSV only, keeping the flag
@@ -118,6 +124,7 @@ int main(int argc, char** argv) {
         std::vector<double> values(instances.size());
         std::vector<double> marginals(instances.size());
         std::vector<double> durations(instances.size());
+        uint64_t rows_written = 0;
         auto started = std::chrono::steady_clock::now();
 
         for (uint64_t block_number = warm_up_start; block_number < config.end_block && !cancelled; ++block_number) {
@@ -132,12 +139,22 @@ int main(int argc, char** argv) {
                 durations[i] = std::chrono::duration<double, std::milli>(run_finished - run_started).count();
             }
 
-            if (block_number >= resume_from) {
+            if (block_number == first_written) {
+                std::printf("Warm-up for largest delta (%d blocks) done, writing rows from block %llu\n", max_delta,
+                            static_cast<unsigned long long>(block_number));
+            }
+
+            if (block_number >= first_written) {
                 csv.write_row(block.number, block.timestamp, values);
                 if (marginal_csv) {
                     marginal_csv->write_row(block.number, block.timestamp, marginals);
                 }
                 timings_csv.write_row(block.number, block.timestamp, durations);
+
+                if (++rows_written == TIMED_ROWS) {
+                    std::printf("Wrote %llu timed rows, stopping\n", static_cast<unsigned long long>(rows_written));
+                    break;
+                }
             }
 
             if ((block_number - warm_up_start + 1) % LOG_INTERVAL == 0) {
