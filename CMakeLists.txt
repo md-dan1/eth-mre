@@ -9,6 +9,7 @@ if(NOT CMAKE_BUILD_TYPE)
 endif()
 
 find_package(CURL REQUIRED)
+find_package(Threads REQUIRED)
 
 include(FetchContent)
 FetchContent_Declare(nlohmann_json
@@ -33,8 +34,8 @@ set(MTV_SOURCES
 
 add_executable(mtv src/main.cpp ${MTV_SOURCES})
 target_compile_options(mtv PRIVATE -Wall -Wextra)
-target_link_libraries(mtv PRIVATE CURL::libcurl nlohmann_json::nlohmann_json)
+target_link_libraries(mtv PRIVATE CURL::libcurl nlohmann_json::nlohmann_json Threads::Threads)
 
 add_executable(mtv_timed src/main_timed.cpp ${MTV_SOURCES})
 target_compile_options(mtv_timed PRIVATE -Wall -Wextra)
-target_link_libraries(mtv_timed PRIVATE CURL::libcurl nlohmann_json::nlohmann_json)
+target_link_libraries(mtv_timed PRIVATE CURL::libcurl nlohmann_json::nlohmann_json Threads::Threads)
