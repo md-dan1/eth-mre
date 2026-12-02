@@ -73,3 +73,10 @@ is part of the measured time.
 
 A run stops after 1000 written rows. Starting it again resumes after the last
 block in `output_csv`, so the timings CSV grows by another 1000 rows each time.
+
+## Attribution
+
+Price data powered by [CoinGecko API](https://www.coingecko.com/en/api).
+
+The daily USD prices in `data/prices.csv` are downloaded with
+`scripts/script_download_prices.py`.
