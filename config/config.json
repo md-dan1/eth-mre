@@ -4,7 +4,7 @@
   "output_csv": "data/volume.csv",
   "prices_csv": "data/prices.csv",
   "calculate_marginals": true,
-  "batch_size": 3,
+  "batch_size": 8,
 
   "analysis": {
     "transaction_counting": [1],
