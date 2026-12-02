@@ -78,5 +78,6 @@ block in `output_csv`, so the timings CSV grows by another 1000 rows each time.
 
 Price data powered by [CoinGecko API](https://www.coingecko.com/en/api).
 
-The daily USD prices in `data/prices.csv` are downloaded with
-`scripts/script_download_prices.py`.
+The daily USD prices are downloaded with `scripts/script_download_prices.py`.
+The `data/prices.csv` in the repository only holds made-up example prices to
+show the format, replace it with a real download before a run.
