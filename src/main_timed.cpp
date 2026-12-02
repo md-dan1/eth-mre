@@ -20,7 +20,6 @@
 #include "processing/algorithm.hpp"
 #include "processing/CumulativeWealthGain.h"
 #include "processing/MaxReorgExposure.h"
-#include "processing/MaxReorgExposureOptimized.h"
 #include "processing/transaction_counting.hpp"
 
 namespace fs = std::filesystem;
