@@ -1,7 +1,3 @@
-//
-// Created by Daniel Mader on 03.11.26.
-//
-
 #include "MaxReorgExposure.h"
 
 #include <algorithm>
