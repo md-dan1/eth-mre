@@ -76,6 +76,14 @@ block in `output_csv`, so the timings CSV grows by another 1000 rows each time.
 
 ## Attribution
 
+The `asp` algorithm (`src/processing/CumulativeWealthGain.*`) is a C++ port of
+`alg_cumulative_wealth_gain.py` from
+[measuring-transaction-volume](https://github.com/clemensJul/measuring-transaction-volume)
+by Clemens Blum, used under the MIT License (Copyright (c) 2026 Clemens Blum).
+The port keeps the original net-balance logic but counts the window in blocks
+instead of seconds, and nets the balance changes per block before applying
+them.
+
 Price data powered by [CoinGecko API](https://www.coingecko.com/en/api).
 
 The daily USD prices are downloaded with `scripts/script_download_prices.py`.
