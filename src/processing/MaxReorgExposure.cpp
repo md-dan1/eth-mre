@@ -9,7 +9,6 @@
 
 constexpr int64_t GENESIS_TIME = 1606824023; // Beacon Chain Mainnet
 constexpr int64_t SECONDS_PER_SLOT = 12;
-constexpr int64_t EPOCH_SIZE = 32;
 
 MaxReorgExposure::MaxReorgExposure(int delta, bool calculate_marginals)
     : calculate_marginals_(calculate_marginals), gain_total_(0.0) {

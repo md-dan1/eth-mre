@@ -3,7 +3,10 @@
 #include "algorithm.hpp"
 #include <map>
 #include <cstddef>
+#include <cstdint>
 #include <deque>
+
+inline constexpr int64_t EPOCH_SIZE = 32;
 
 class MaxReorgExposure : public Algorithm {
 public:
